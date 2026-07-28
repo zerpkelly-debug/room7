@@ -1,0 +1,68 @@
+name: 24/7 Endless Triple Bot (atok.store)
+
+on:
+  schedule:
+    - cron: '0 */4 * * *' # ব্যাকআপ ক্রন (প্রতি ৪ ঘণ্টা পর পর)
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Endless Parallel Bot Runner
+        env:
+          # আপনার দেওয়া গিটহাব টোকেন সরাসরি এখানে যুক্ত করা হলো
+          GH_TOKEN: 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
+        run: |
+          echo "🚀 Lightweight Triple Bot Started for atok.store!"
+          
+          # ৫ ঘণ্টা ৪৫ মিনিট (২০৭০০ সেকেন্ড) পর্যন্ত মেইন লুপ চলবে
+          end=$((SECONDS+20700))
+          
+          # ====================================================
+          # 🟢 ওভারল্যাপিং ট্র্রিগার (ম্যাজিক সিস্টেম)
+          # ৫ ঘণ্টা ৪০ মিনিট (২০৪০০ সেকেন্ড) পর এটি নতুন বট চালু করবে।
+          # ফলে বর্তমানটি বন্ধ হওয়ার আগেই নতুনটি কাজ শুরু করে দিবে!
+          # ====================================================
+          (
+            sleep 20400
+            echo "🔄 Overlapping Time Reached! Triggering the next bot early..."
+            # টোকেন ব্যবহার করে নতুন বট চালু করার কমান্ড
+            gh workflow run bot.yml || echo "⚠️ Failed to trigger next workflow."
+          ) &
+
+          # BOT 1 (Background Process)
+          (
+            while [ $SECONDS -lt $end ]; do
+              curl -s -m 60 "https://atok.store/room7/github_bot.php" || true
+              sleep 2
+            done
+          ) &
+          
+          # BOT 2 (Background Process)
+          (
+            while [ $SECONDS -lt $end ]; do
+              curl -s -m 60 "https://atok.store/room7/github_bot.php" || true
+              sleep 2
+            done
+          ) &
+          
+          # BOT 3 (Background Process)
+          (
+            while [ $SECONDS -lt $end ]; do
+              curl -s -m 60 "https://atok.store/room7/github_bot.php" || true
+              sleep 2
+            done
+          ) &
+          
+          # সবগুলো কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করবে
+          wait
+          
+          echo "✅ 5.75 Hours cycle completed and stopped smoothly."
