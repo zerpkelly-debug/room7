@@ -18,8 +18,8 @@ jobs:
 
       - name: Endless Parallel Bot Runner
         env:
-          # আপনার দেওয়া গিটহাব টোকেন সরাসরি এখানে যুক্ত করা হলো
-          GH_TOKEN: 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
+          # 🟢 ম্যাজিক এখানেই! গিটহাব সিক্রেট থেকে টোকেনটি কল করা হলো। গিটহাব আর কখনোই এটি বাতিল করবে না।
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           echo "🚀 Lightweight Triple Bot Started for atok.store!"
           
@@ -29,13 +29,17 @@ jobs:
           # ====================================================
           # 🟢 ওভারল্যাপিং ট্র্রিগার (ম্যাজিক সিস্টেম)
           # ৫ ঘণ্টা ৪০ মিনিট (২০৪০০ সেকেন্ড) পর এটি নতুন বট চালু করবে।
-          # ফলে বর্তমানটি বন্ধ হওয়ার আগেই নতুনটি কাজ শুরু করে দিবে!
           # ====================================================
           (
             sleep 20400
             echo "🔄 Overlapping Time Reached! Triggering the next bot early..."
-            # টোকেন ব্যবহার করে নতুন বট চালু করার কমান্ড
-            gh workflow run bot.yml || echo "⚠️ Failed to trigger next workflow."
+            
+            # টোকেন ব্যবহার করে নতুন বট চালু করার কমান্ড (সফল হলে লগ দেখাবে)
+            if gh workflow run bot.yml; then
+              echo "✅ Successfully triggered the next workflow!"
+            else
+              echo "⚠️ FAILED to trigger next workflow. Please check your PAT_TOKEN."
+            fi
           ) &
 
           # BOT 1 (Background Process)
